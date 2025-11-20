@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" type="favicon" href="../favicon.ico">
 </head>
 
 <body>
@@ -18,12 +19,12 @@
       <img src="../img/home.png" alt="Inicio" class="home-icon">
     </a>
     <img src="../img/logo-miturno.png" alt="Mi Turno Logo" class="logo">
-    <form onsubmit="loginUsuario(event)" class="login-form">
+    <form onsubmit="login(event)" class="login-form">
       <div class="input-group">
         <input type="email" id="loginEmail" placeholder="Email" required>
       </div>
       <div class="input-group">
-        <input type="password" id="loginPassword" placeholder="Contraseña" required>
+        <input type="password" id="loginPassword" placeholder="Contraseña" required minlength="8">
       </div>
       <button type="submit" class="submit-btn">Iniciar Sesión</button>
       <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
@@ -52,7 +53,10 @@
       </p>
     </div>
   </footer>
-  <script type="module" src="../js/login-usuario.js"></script>
+  
+  <!-- ⚠️ IMPORTANTE: config.js DEBE cargarse PRIMERO -->
+  <script src="../js/config.js"></script>
+  <script src="../js/login-usuario.js"></script>
 </body>
 
 </html>

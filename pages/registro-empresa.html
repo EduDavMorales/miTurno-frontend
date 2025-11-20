@@ -1,19 +1,196 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Empresa</title>
+    <title>Registro de Empresa - MiTurno</title>
     <link rel="stylesheet" href="../css/style-global.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-</head>
+    <link rel="icon" type="favicon" href="../favicon.ico">
+    <style>
+        #map {
+            width: 100% !important;
+            height: 300px !important;
+            position: relative !important;
+            z-index: 1 !important;
+        }
 
+        .leaflet-container {
+            width: 100% !important;
+            height: 100% !important;
+            background: #ddd !important;
+        }
+
+        .leaflet-tile-pane {
+            z-index: 200 !important;
+        }
+
+        /* ============================================
+           ESTILOS PARA MODAL DE CREAR CATEGORÍA
+           ============================================ */
+        
+        /* Botón para crear nueva categoría */
+        .btn-nueva-categoria {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-nueva-categoria:hover {
+            background-color: #218838;
+        }
+
+        /* Modal */
+        .modal-categoria {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-content-categoria {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #6c757d;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-cancelar {
+            background-color: #6c757d;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-cancelar:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-crear {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-crear:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-crear:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .modal-content-categoria {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .modal-header h2 {
+                font-size: 20px;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .btn-cancelar,
+            .btn-crear {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
 <body>
     <div class="login-container">
         <a href="../index.html" class="home-icon-link">
@@ -22,66 +199,120 @@
         <img src="../img/logo-miturno.png" alt="Mi Turno Logo" class="logo">
 
         <form onsubmit="registrarEmpresa(event)" class="login-form" id="registroEmpresaForm">
+            <h3 style="margin-bottom:15px;font-size:16px">Datos del responsable</h3>
             <div class="input-group">
-                <input type="text" id="regNombreEmpresa" placeholder="Nombre de empresa" required>
+                <input type="text" id="regNombre" placeholder="Nombre" required>
             </div>
-
             <div class="input-group">
-                <input type="text" id="regRubro" placeholder="Rubro (ej: peluquería, consultorio)" required>
+                <input type="text" id="regApellido" placeholder="Apellido" required>
             </div>
-
-            <div class="input-group">
-                <label for="regDireccion"></label>
-                <input type="text" id="regDireccion" placeholder="Dirección" required onchange="intentarGeocodificar()">
-            </div>
-
-            <div id="map-container"
-                style="display:none; margin-top: 15px; border: 1px solid #ccc; border-radius: 8px; padding: 10px;">
-                <h3>Verifica tu Ubicación en el Mapa (Click para ajustar)</h3>
-                <div id="map" style="height: 400px; width: 100%;"></div>
-                <input type="hidden" name="latitud" id="latitud">
-                <input type="hidden" name="longitud" id="longitud">
-                <p id="coords-display" style="text-align: center; margin-top: 10px; font-weight: 500; color: #ac0505;">
-                    Ubicación seleccionada: N/A</p>
-            </div>
-            <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
-
-            <div class="input-group">
-                <input type="tel" id="regTelefono" placeholder="Teléfono" required>
-            </div>
-
             <div class="input-group">
                 <input type="email" id="regEmail" placeholder="Email" required>
             </div>
-
             <div class="input-group">
-                <input type="password" id="regPassword" placeholder="Contraseña" required>
+                <input type="tel" id="regTelefono" placeholder="Teléfono" required>
             </div>
-
             <div class="input-group">
-                <input type="password" id="regRepetirPassword" placeholder="Repetir Contraseña" required>
+                <input type="password" id="regPassword" placeholder="Contraseña" required minlength="8">
+            </div>
+            <div class="input-group">
+                <input type="password" id="regRepetirPassword" placeholder="Repetir Contraseña" required minlength="8">
             </div>
 
-            <div class="logo-upload-group">
-                <input type="file" id="regLogo" accept="image/*" style="display: none;">
-                <label for="regLogo" class="logo-upload-btn">
-                    <img src="../img/subir-logo.png" alt="Subir Logo" style="width: 24px; margin-right: 10px;">
-                    Logo
-                    <span id="logoFileName" style="margin-left: auto; color: #ac0505;"></span>
-                </label>
+            <h3 style="margin:20px 0 15px;font-size:16px">Datos de la empresa</h3>
+            <div class="input-group">
+                <input type="text" id="regNombreEmpresa" placeholder="Nombre de la empresa" required>
             </div>
+            <div class="input-group">
+                <input type="text" id="regCUIT" placeholder="CUIT (ej: 20-12345678-9)" required>
+            </div>
+            
+            <!-- ✅ SELECT CON BOTÓN PARA CREAR CATEGORÍA -->
+            <div class="input-group">
+                <label for="regCategoria" style="display:block;margin-bottom:8px;color:#333;font-weight:500">Categoría *</label>
+                <select id="regCategoria" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">
+                    <option value="">Seleccionar categoría</option>
+                    <!-- Las opciones se cargan dinámicamente desde el backend -->
+                </select>
+                <button type="button" onclick="abrirModalCategoria()" class="btn-nueva-categoria">
+                    + Crear nueva categoría
+                </button>
+            </div>
+
+            <h3 style="margin:20px 0 15px;font-size:16px">Dirección</h3>
+            <div class="input-group">
+                <input type="text" id="regCalle" placeholder="Calle" required>
+            </div>
+            <div class="input-group">
+                <input type="text" id="regNumero" placeholder="Número" required>
+            </div>
+            <div class="input-group">
+                <input type="text" id="regCiudad" placeholder="Ciudad" required>
+            </div>
+            <div class="input-group">
+                <input type="text" id="regProvincia" placeholder="Provincia" required>
+            </div>
+            <div class="input-group">
+                <input type="text" id="regCodigoPostal" placeholder="Código Postal">
+            </div>
+            
+            <button type="button" onclick="buscarDireccion()" class="submit-btn" style="background:#555;margin-bottom:15px">
+                Buscar en mapa
+            </button>
+
+            <div id="map" style="height:300px;display:block;margin-bottom:15px;border-radius:8px;border:1px solid #ccc"></div>
 
             <button type="submit" class="submit-btn">Crear Cuenta</button>
 
-            <button type="button" class="google-login-btn">
-                <span>Entrar con</span> <img src="../img/icono-google.png" alt="Google Icon">
-            </button>
-
-            <a href="login-empresa.html" class="no-account">¿Ya tienes una cuenta? Inicia Sesión</a>
+            <a href="login-empresa.html" class="no-account">¿Ya tienes cuenta? Inicia Sesión</a>
             <a href="login-empresa.html" class="create-account-btn">Iniciar Sesión</a>
-
         </form>
+    </div>
+
+    <!-- ============================================
+         MODAL PARA CREAR NUEVA CATEGORÍA
+         ============================================ -->
+    <div id="modalNuevaCategoria" class="modal-categoria" style="display: none;">
+        <div class="modal-content-categoria">
+            <div class="modal-header">
+                <h2>Crear Nueva Categoría</h2>
+                <button type="button" class="close-modal" onclick="cerrarModalCategoria()">&times;</button>
+            </div>
+            
+            <form id="formNuevaCategoria" onsubmit="crearNuevaCategoria(event)">
+                <div class="input-group">
+                    <label for="nombreCategoria" style="display:block;margin-bottom:8px;color:#333;font-weight:500">Nombre de la categoría *</label>
+                    <input 
+                        type="text" 
+                        id="nombreCategoria" 
+                        placeholder="Ej: Servicios Profesionales" 
+                        required
+                        maxlength="100"
+                        style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px"
+                    >
+                </div>
+                
+                <div class="input-group">
+                    <label for="descripcionCategoria" style="display:block;margin-bottom:8px;color:#333;font-weight:500">Descripción (opcional)</label>
+                    <textarea 
+                        id="descripcionCategoria" 
+                        placeholder="Breve descripción de la categoría"
+                        rows="3"
+                        maxlength="500"
+                        style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;resize:vertical"
+                    ></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancelar" onclick="cerrarModalCategoria()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-crear">
+                        Crear Categoría
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <footer class="footer">
@@ -101,8 +332,9 @@
             </p>
         </div>
     </footer>
-    <script src="../js/map.js"></script>
+    
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="../js/config.js"></script>
     <script src="../js/registro-empresa.js"></script>
 </body>
-
 </html>

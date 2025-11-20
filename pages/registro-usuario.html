@@ -4,14 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro de Empresa</title>
+  <title>Registro de Usuario - MiTurno</title>
   <link rel="stylesheet" href="../css/style-global.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <link rel="icon" type="favicon" href="../favicon.ico">
 </head>
 
 <body>
@@ -21,14 +20,18 @@
     </a>
     <img src="../img/logo-miturno.png" alt="Mi Turno Logo" class="logo">
 
+    <!-- ✅ CORREGIDO: onsubmit ahora llama a registrarUsuario (antes era registrarEmpresa) -->
+    <!-- ✅ CORREGIDO: id ahora es registroUsuarioForm (antes era registroEmpresaForm) -->
     <form onsubmit="registrarUsuario(event)" class="login-form" id="registroUsuarioForm">
+      
+      <!-- ✅ CORREGIDO: id ahora es regNombre (antes era regNombreEmpresa) -->
       <div class="input-group">
-        <input type="text" id="regNombreEmpresa" placeholder="Nombre" required>
+        <input type="text" id="regNombre" placeholder="Nombre" required>
       </div>
-		
-	  <div class="input-group">
-		<input type="text" id="regApellido" placeholder="Apellido">
-	  </div>
+
+      <div class="input-group">
+        <input type="text" id="regApellido" placeholder="Apellido" required>
+      </div>
 
       <div class="input-group">
         <input type="email" id="regEmail" placeholder="Email" required>
@@ -39,11 +42,11 @@
       </div>
 
       <div class="input-group">
-        <input type="password" id="regPassword" placeholder="Contraseña" required>
+        <input type="password" id="regPassword" placeholder="Contraseña" required minlength="8">
       </div>
 
       <div class="input-group">
-        <input type="password" id="regRepetirPassword" placeholder="Repetir Contraseña" required>
+        <input type="password" id="regRepetirPassword" placeholder="Repetir Contraseña" required minlength="8">
       </div>
 
       <button type="submit" class="submit-btn">Crear Cuenta</button>
@@ -52,8 +55,9 @@
         <span>Entrar con</span> <img src="../img/icono-google.png" alt="Google Icon">
       </button>
 
-      <a href="login.html" class="no-account">¿Ya tienes una cuenta? Inicia Sesión</a>
-      <a href="login.html" class="create-account-btn">Iniciar Sesión</a>
+      <!-- ✅ CORREGIDO: links ahora apuntan a login-usuario.html (antes decía login.html) -->
+      <a href="login-usuario.html" class="no-account">¿Ya tienes una cuenta? Inicia Sesión</a>
+      <a href="login-usuario.html" class="create-account-btn">Iniciar Sesión</a>
 
     </form>
   </div>
@@ -75,7 +79,10 @@
       </p>
     </div>
   </footer>
-  <script type="module" src="../js/registro-usuario.js"></script>
+  
+  <!-- ⚠️ IMPORTANTE: config.js DEBE cargarse PRIMERO -->
+  <script src="../js/config.js"></script>
+  <script src="../js/registro-usuario.js"></script>
 </body>
 
 </html>
